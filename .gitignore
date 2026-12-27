@@ -3,7 +3,7 @@ __pycache__/
 .venv/
 .env
 .env.*
-*.toml
+/config.toml
 *.db*
 *.sqlite*
 *.log
@@ -15,4 +15,3 @@ __pycache__/
 *.bak
 .grok/
 .cursor-byok-v3/
-cursor-byok/
