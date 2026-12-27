@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grok Build 接入喜鹊 · 操作说明</title>
+  <style>
+    body {margin:0; background:#f6f8f7; color:#1c302b; font:16px/1.75 "Microsoft YaHei UI",sans-serif}
+    main {max-width:760px; margin:5vh auto; padding:0 24px 36px}
+    h1 {font-size:clamp(26px,5vw,38px); line-height:1.3; margin:0 0 10px}
+    h2 {font-size:21px; margin:30px 0 8px}
+    p,ol {margin:8px 0}
+    ol {padding-left:1.5em}
+    li {padding:4px 0}
+    strong {color:#075e4d}
+    code {font:15px/1.6 Consolas,monospace; overflow-wrap:anywhere; background:#e8efec; padding:2px 5px; border-radius:4px}
+    details {border-top:1px solid #cddbd5; padding:11px 0}
+    summary {font-weight:600; cursor:pointer}
+    .route {padding:12px 16px; border-left:4px solid #187861; background:#e7f1ed}
+    @media print {body{background:white} main{margin:0} details{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>在 Grok Build 里使用喜鹊</h1>
+    <p>适用于这台电脑上的 Grok Build 3.35.11 和 Cursor BYOK 1.1.0。</p>
+    <h2>启动和聊天</h2>
+    <ol>
+      <li>在项目目录双击 <strong>Start-GrokBuild.cmd</strong>。本地网关使用 9182 端口。</li>
+      <li>等待 Cursor BYOK 和 Grok Build 启动。使用期间让 Cursor BYOK 在后台运行。</li>
+      <li>在 Grok Build 新建聊天，环境选<strong>这台电脑</strong>。点输入框下方的模型名，搜索并选择 <strong>Magpie DeepSeek</strong>。</li>
+      <li>发送“你好”。在 Cursor BYOK 的<strong>调用详细</strong>中查看最新记录，确认模型为 <code>group/deepseek</code>，状态为成功。</li>
+    </ol>
+    <p class="route">Grok Build → 本机 Cursor BYOK（127.0.0.1:9182）→ 喜鹊网关</p>
+    <h2>修改接口或添加模型</h2>
+    <ol>
+      <li>双击工程目录里的 <strong>Model-Settings.cmd</strong>，在“已保存模型”里选择要编辑的模型，或点击“新增模型”。</li>
+      <li>填写接口基础地址和 API Key。喜鹊使用网关地址加 <code>/v1</code> 和 <strong>OpenAI Responses</strong> 协议。</li>
+      <li>点击“获取模型”后在模型 ID 下拉框选择，也可以手动输入。填写一个便于识别的显示名，点击“保存”，再点“测试已保存模型”。</li>
+      <li>回到 Grok Build，按显示名选择模型。如果列表没有变化，退出 Grok Build 后重新运行启动脚本。</li>
+    </ol>
+    <h2>常见问题</h2>
+    <details open>
+      <summary>模型列表里有多个 DeepSeek</summary>
+      <p>选 <strong>Magpie DeepSeek</strong>。它是本地网关提供的显示名，喜鹊实际使用 <code>group/deepseek</code>。旧的同名自定义模型可能报 <code>not supported</code>。</p>
+    </details>
+    <details open>
+      <summary>找不到 Magpie DeepSeek，或出现 cursorConfig disabled</summary>
+      <p>确认 Vibe 助手已停止。保存工作后，从 Grok Build 的“文件”菜单选择“退出”，再双击启动脚本刷新模型列表。</p>
+    </details>
+    <details open>
+      <summary>启动失败或没有回复</summary>
+      <p>在工程文件夹打开 PowerShell，运行 <code>.\Start-GrokBuild.cmd --check</code>。这会通过本地网关给每个已保存的模型发送一次测试请求。</p>
+      <p>如果提示端口不可用，检查 <code>9182</code> 是否被其他程序占用。若提示连接失败，确认电脑能够访问模型设置中的接口地址。</p>
+    </details>
+    <details open>
+      <summary>喜鹊密钥已更换</summary>
+      <p>在“模型设置”中选中对应模型，修改 API Key 后保存。桌面端配置存放在 Cursor BYOK 本地数据库里。独立 CLI 仍使用 <code>%USERPROFILE%\.grok\config.toml</code>，需要单独更新。</p>
+    </details>
+    <h2>退出</h2>
+    <p>先退出 Grok Build，再从系统托盘退出 Cursor BYOK。下次双击 <code>Start-GrokBuild.cmd</code> 即可重新启动。</p>
+  </main>
+</body>
+</html>
