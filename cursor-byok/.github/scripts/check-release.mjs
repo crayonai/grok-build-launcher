@@ -21,23 +21,13 @@ for (const [name, actual] of Object.entries({
   "package-lock.json root package": lock.packages[""].version,
   "tauri.conf.json": tauri.version,
   "src-tauri/Cargo.toml": read("apps/desktop/src-tauri/Cargo.toml").match(/^version = "([^"]+)"/m)?.[1],
-  "Cargo.lock desktop package": read("Cargo.lock").match(/name = "cursor-byok-desktop"\nversion = "([^"]+)"/)?.[1],
+  "Cargo.lock desktop package": read("Cargo.lock").match(/name = "cursor-byok-desktop"\r?\nversion = "([^"]+)"/)?.[1],
 })) {
   assert.equal(actual, version, `${name} version must match ${version}`);
 }
 
-const repository = desktop.repository.url
-  .replace(/^git\+https:\/\/github\.com\//, "")
-  .replace(/\.git$/, "");
-assert.match(repository, /^[\w.-]+\/[\w.-]+$/, "invalid project repository");
-const releases = `https://github.com/${repository}/releases/latest/download`;
-assert.deepEqual(tauri.plugins.updater.endpoints, [`${releases}/latest.json`]);
-assert.ok(
-  read("apps/desktop/src-tauri/src/update/mod.rs").includes(`"${releases}/portable-latest.json"`),
-  "Windows updater must use the project repository",
-);
-const publicKey = Buffer.from(tauri.plugins.updater.pubkey, "base64").toString("utf8");
-assert.match(publicKey, /^untrusted comment: .+\n[\w+/=]+\s*$/, "invalid updater public key");
+assert.equal(tauri.bundle.createUpdaterArtifacts, false);
+assert.equal(tauri.plugins?.updater, undefined);
 for (const name of ["LICENSE", "THIRD-PARTY-LICENSES.md"]) {
   assert.equal(tauri.bundle.resources[`../../../${name}`], `licenses/${name}`);
   assert.ok(read(name).includes("MIT License"), `${name} must retain the MIT license`);
@@ -52,4 +42,4 @@ if (args.length) {
   assert.equal(args[0], "--tag");
   assert.equal(args[1], `v${version}`, "release tag must match the desktop version");
 }
-console.log(`Release configuration verified: ${repository} v${version} (${fileURLToPath(root)})`);
+console.log(`Release configuration verified: Cursor BYOK v${version} (${fileURLToPath(root)})`);

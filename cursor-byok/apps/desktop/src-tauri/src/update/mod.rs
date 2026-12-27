@@ -20,8 +20,7 @@ use tauri_plugin_updater::UpdaterExt;
 mod replacement;
 
 #[cfg(target_os = "windows")]
-const PORTABLE_UPDATE_ENDPOINT: &str =
-    "https://github.com/hainuoli/cursor-byok/releases/latest/download/portable-latest.json";
+const PORTABLE_UPDATE_ENDPOINT: Option<&str> = option_env!("BYOK_PORTABLE_UPDATE_ENDPOINT");
 #[cfg(any(target_os = "windows", test))]
 const WINDOWS_PAYLOAD_NAME: &str = "cursor-byok-desktop.exe";
 
@@ -132,7 +131,10 @@ pub(crate) async fn install_portable_update(
 
 #[cfg(target_os = "windows")]
 async fn portable_update(app: &AppHandle) -> Result<Option<tauri_plugin_updater::Update>, String> {
-    let endpoint = PORTABLE_UPDATE_ENDPOINT
+    let Some(url) = PORTABLE_UPDATE_ENDPOINT else {
+        return Ok(None);
+    };
+    let endpoint = url
         .parse()
         .map_err(|error| format!("invalid portable update endpoint: {error}"))?;
     let updater = app

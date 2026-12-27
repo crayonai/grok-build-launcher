@@ -60,9 +60,5 @@
   },
   "overrides": {
     "dompurify": "3.4.17"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/hainuoli/cursor-byok.git"
   }
 }
