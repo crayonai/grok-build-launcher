@@ -2,20 +2,29 @@
 
 通过本机 Cursor BYOK 网关，在 Grok Build 桌面版中使用自己的 OpenAI 兼容模型。支持 Responses 和 Chat Completions。
 
+## 安装环境
+
+- Windows 10 或 11 x64，安装 [Grok Build 桌面版](https://grok.com/product/download) 并登录。已验证版本为 3.36.4。建议选择 Windows (x64) (User)，方便当前用户写入安装目录。
+- 安装 [Python 3.11 或更高版本](https://www.python.org/downloads/windows/)，包含 Tkinter 和 SQLite。启用 Python Launcher 或将 Python 加入 PATH。无需安装第三方 Python 库。
+- 如果系统缺少 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)，请安装 Evergreen x64 版本。
+- 准备自己的 OpenAI 兼容接口地址、API Key 和模型 ID。
+
 ## 使用
 
-1. 双击 `Model-Settings.cmd`，选择已有模型或新增模型。填写接口基础地址、API Key、协议和模型 ID，保存后测试。
-2. 双击 `Start-GrokBuild.cmd`，在 Grok Build 中选择刚才保存的显示名。
-3. 如果模型列表没有更新，退出 Grok Build 后重新启动。详细步骤见[操作说明](GrokBuild-操作说明.html)。
+1. 完整解压，退出 Grok Build 和 Cursor，双击 `Start-GrokBuild.cmd`。首次启动会校验并安装 Cursor BYOK 1.1.0。交付包带有网关程序，源码目录缺少程序时会从 [官方版本页](https://github.com/hainuoli/cursor-byok/releases/tag/v1.1.0) 下载并校验。
+2. 模型列表为空时会自动打开设置。填写接口地址、密钥和协议，点击“获取模型”或手动输入模型 ID，保存并测试。点击“启动 Grok Build”。之后用 `Model-Settings.cmd` 修改配置。
+3. 首次接入或桌面端更新后，启动器会提示需要修改的文件。确认后自动备份并配置本地地址和 HTTP/1.1。用户级网络设置也影响同一配置下的 Cursor 窗口。
+4. 在 Grok Build 新建聊天，环境选择“这台电脑”，按显示名选择模型。详细步骤见[操作说明](GrokBuild-操作说明.html)。
 
-在 PowerShell 中运行 `.\Start-GrokBuild.cmd --check` 可逐个测试已保存的模型。每次测试都会发起实际推理请求。
+启动器会读取 Windows 安装信息查找 Cursor。手动指定路径时，点击设置窗口右上角的“程序路径…”。配置保存在 `%LOCALAPPDATA%\GrokBuild-Magpie\launcher-paths.json`。也可以用 `.\Start-GrokBuild.cmd --settings` 打开设置。
 
-## 在另一台电脑上配置
+## 自检和恢复
 
-- Windows 需安装 Python 3.11 或更新版本，包含 Tkinter，且 `python` 和 `pythonw` 都在 PATH 中。
-- 使用下方的源码构建步骤准备本地网关。启动器会校验 `%LOCALAPPDATA%\GrokBuild-Magpie\cursor-byok\cursor-byok-desktop.exe`。
-- 将 Cursor BYOK 的本地服务端口设为 `9182`，重启服务后确认它监听 `127.0.0.1:9182`。若首次启动使用随机端口，可在本地服务的 `/__byok-api__/api/settings/ports` 读取设置，保留 `proxy_port`，将 `service_port` 改为 `9182` 后用 PUT 保存。
-- 已验证的桌面环境是 Grok Build 3.35.11，安装在 `%ProgramFiles%\Cursor`。桌面端须已配置本地后端 `http://127.0.0.1:9182`。启动脚本会检查这个条件。全新安装需要先完成桌面端接入。
+在 PowerShell 中运行 `.\Start-GrokBuild.cmd --check`。启动器检查网关、引擎、用户网络配置、模型目录和已启动的聊天进程，并逐个测试已保存的模型。每次测试都会发起实际推理请求。建议在桌面端启动完成后检查。
+
+首次使用的网关会预设 `9182`。如果已经安装过 Cursor BYOK 且服务端口不同，请在其“系统设置”中改为 `9182`，从托盘退出后再运行启动器。
+
+备份目录为 `%LOCALAPPDATA%\GrokBuild-Magpie\backups`。需要还原时，先退出桌面端，把备份中的 `engine.cjs` 和 `settings.json` 复制回各自原来的位置。引擎备份仅适用于同一个安装版本。
 
 ## 模型配置
 
