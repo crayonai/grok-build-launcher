@@ -41,19 +41,41 @@
     <p class="route">Grok Build → 本地 Cursor BYOK（127.0.0.1:9182）→ 你的模型服务</p>
     <h2>日常使用</h2>
     <p>双击 <strong>Start-GrokBuild.cmd</strong> 启动。修改模型或密钥时，双击 <strong>Model-Settings.cmd</strong>。模型列表没有更新时，请完全退出桌面端再启动。</p>
-    <h2>常见问题</h2>
+    <h2 id="troubleshooting">异常排查</h2>
+    <p>先看启动器窗口里的第一条错误。设置窗口显示“连接失败”或“已保存模型”为空时，先确认本地网关是否启动，再检查接口地址和密钥。</p>
+    <details open>
+      <summary>重启电脑后启动失败，设置窗口也读不到模型</summary>
+      <p>如果命令行同时出现 <code>Get-NetTCPConnection</code> 和 <code>returned non-zero exit status 1</code>，旧版启动器可能把端口空闲误判为查询失败。重启后网关尚未启动时，端口空闲是正常的。</p>
+      <p>换用修复后的启动器，运行 <code>Start-GrokBuild.cmd</code>。它会在端口空闲时启动网关。关闭并重新打开 <code>Model-Settings.cmd</code>，确认已保存的模型重新出现。此时无需重新填写密钥。</p>
+    </details>
+    <details open>
+      <summary>检查 9182 端口是否被占用</summary>
+      <p>在 PowerShell 中运行以下命令，查看监听进程的名称、进程号和路径。</p>
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>Get-NetTCPConnection -State Listen |
+  Where-Object LocalPort -eq 9182 |
+  ForEach-Object { Get-Process -Id $_.OwningProcess } |
+  Select-Object Id, ProcessName, Path</code></pre>
+      <ul>
+        <li>没有输出且没有报错时，端口空闲。运行启动器即可。</li>
+        <li>如果是已配置的 <code>cursor-byok-desktop.exe</code>，启动器会复用它并检查网关是否正常响应。</li>
+        <li>如果是其他程序，先核对路径，退出该程序或调整它的端口，再启动 Grok Build。启动器不会自动结束其他进程或换端口。</li>
+        <li>如果命令报错或无法读取进程路径，先检查 Windows 网络服务和查询权限。此时端口状态尚未确认。</li>
+      </ul>
+      <p>已有 BYOK 网关使用其他端口时，在“系统设置”中把<strong>服务端口</strong>改为 <code>9182</code>，从托盘退出网关再启动。当前启动器和桌面后端都使用 <code>http://127.0.0.1:9182</code>，只改一处会导致连接失败。</p>
+    </details>
+    <details open>
+      <summary>换电脑后端口是否需要调整</summary>
+      <p>每台电脑的 <code>127.0.0.1</code> 都指向本机，不同电脑可以同时使用 <code>9182</code>。按上面的安装步骤准备环境并登录，在新电脑上完整解压启动器。首次运行会为新网关设置服务端口，并在需要时提示确认桌面接入。</p>
+      <p>模型配置保存在各自电脑的本地数据库中。新电脑上请重新填写接口地址、API Key、协议和模型 ID，保存后测试。若新电脑提示端口占用，按上一节检查本机进程。</p>
+    </details>
     <details open>
       <summary>找不到安装目录</summary>
       <p>打开模型设置右上角的“程序路径…”，选择安装目录里的 <code>Cursor.exe</code>。网关使用默认路径即可。</p>
     </details>
     <details open>
-      <summary>更新后无法启动或提示模型不可用</summary>
+      <summary>桌面端更新后无法启动，或模型可选但聊天报 Unknown model ID</summary>
       <p>退出所有 Grok Build 和 Cursor 窗口，重新运行启动器并确认接入设置。备份保存在 <code>%LOCALAPPDATA%\GrokBuild-Magpie\backups</code>。如果引擎版本无法识别，请使用已验证的 3.36.4。</p>
-      <p>在项目目录的 PowerShell 中运行 <code>.\Start-GrokBuild.cmd --check</code>，可检查网关、桌面配置及聊天进程，并逐个测试已保存模型。每次测试都会发起实际推理请求。</p>
-    </details>
-    <details open>
-      <summary>网关端口冲突</summary>
-      <p>首次运行会设置服务端口为 9182。已安装的 Cursor BYOK 如使用其他端口，请在系统设置中将服务端口改为 9182，从托盘退出后重启。</p>
+      <p>在 Grok Build 启动后，从项目目录的 PowerShell 运行 <code>.\Start-GrokBuild.cmd --check</code>。检查模型目录、桌面缓存和聊天进程是否使用本地网关与 HTTP/1.1。每次自检都会逐个发起实际模型推理请求。若聊天进程配置有误，请从“文件”菜单完全退出，再用启动器打开。</p>
     </details>
     <details>
       <summary>能获取模型列表，但测试失败</summary>

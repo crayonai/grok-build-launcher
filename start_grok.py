@@ -170,13 +170,22 @@ def prepare_gateway_port(database):
 
 
 def listener():
+    # A port with no listener is normal on cold start. Filtering after enumeration
+    # avoids Get-NetTCPConnection's no-match error for -LocalPort.
     query = (
+        "$ErrorActionPreference = 'Stop'; "
         "[Console]::OutputEncoding = [Text.UTF8Encoding]::new(); "
-        "$p = Get-NetTCPConnection -State Listen -LocalPort 9182 -ErrorAction SilentlyContinue; "
-        "if ($p) { (Get-Process -Id $p.OwningProcess -ErrorAction Stop).Path }"
+        "$p = Get-NetTCPConnection -State Listen | Where-Object LocalPort -eq 9182; "
+        "if ($p) { "
+        "$path = (Get-Process -Id $p.OwningProcess).Path; "
+        "if (!$path) { throw 'Cannot identify port owner' }; $path "
+        "}; exit 0"
     )
-    result = subprocess.run(["powershell.exe", "-NoProfile", "-Command", query],
-                            capture_output=True, check=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
+    try:
+        result = subprocess.run(["powershell.exe", "-NoProfile", "-Command", query],
+                                capture_output=True, check=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeError("无法查询本机 9182 端口的监听进程，请检查 Windows 网络服务和访问权限。") from exc
     return result.stdout.decode("utf-8").strip()
 
 
@@ -186,6 +195,8 @@ def start_gateway():
         install_gateway()
     check_gateway(gateway)
     owner = listener()
+    if owner and Path(owner) != gateway:
+        raise RuntimeError(f"9182 端口已被其他程序占用。\n{owner}")
     if not owner:
         prepare_gateway_port(GATEWAY_DB)
         env = os.environ.copy()
