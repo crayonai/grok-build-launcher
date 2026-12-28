@@ -94,7 +94,7 @@
   font-size: type.$font-size-2xs;
   line-height: 1.4;
 
-  &[data-taken] {
+  &[data-configured] {
     color: var(--vscode-testing-iconPassed, #73c991);
     background: color-mix(in srgb, var(--vscode-testing-iconPassed, #73c991) 10%, transparent);
     border-color: color-mix(in srgb, var(--vscode-testing-iconPassed, #73c991) 28%, transparent);

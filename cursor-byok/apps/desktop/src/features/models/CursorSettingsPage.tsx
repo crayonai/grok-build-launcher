@@ -32,6 +32,7 @@ export function CursorSettingsPage() {
   const [waitingForCaRefresh, setWaitingForCaRefresh] = useState(false);
   const [deleting, setDeleting] = useState<Model | null>(null);
   const [confirmDisableTakeover, setConfirmDisableTakeover] = useState(false);
+  const [confirmEnableTakeover, setConfirmEnableTakeover] = useState(false);
   const [testingModelHashes, setTestingModelHashes] = useState<Set<string>>(() => new Set());
   const [modelTestResults, setModelTestResults] = useState<Map<string, CursorModelTestState>>(() => new Map());
   const [savingAndTesting, setSavingAndTesting] = useState(false);
@@ -44,8 +45,9 @@ export function CursorSettingsPage() {
   const [groupSettingsBusy, setGroupSettingsBusy] = useState(false);
   const activeModelTests = useRef(new Map<string, { testId: string; controller: AbortController; cancelling: boolean }>());
   const caReady = cursorHarness?.ca === "ready";
+  const windows = cursorHarness?.platform === "windows";
   const cursorTakenOver = cursorHarness?.settings_applied ?? false;
-  const takeoverLabel = cursorTakenOver ? t("关闭接管Cursor") : t("开启接管Cursor");
+  const takeoverLabel = cursorTakenOver ? t("关闭 IDE 接入") : t("开启 IDE 接入");
   const pluginModels = configuredPluginModels(plugins);
   const testTargets = [
     ...models.map((model) => ({ model_hash: model.model_hash, display_name: model.display_name })),
@@ -63,8 +65,8 @@ export function CursorSettingsPage() {
   }, [canGroupByProvider, canGroupByType, grouping]);
 
   useEffect(() => {
-    if (caCommand) void api.copyCursorText(caCommand);
-  }, [caCommand]);
+    if (caCommand && !windows) void api.copyCursorText(caCommand);
+  }, [caCommand, windows]);
 
   const initializeCa = async () => {
     const status = await appStore.initializeCursorCa();
@@ -279,10 +281,16 @@ export function CursorSettingsPage() {
     await appStore.refresh();
     if (appStore.getSnapshot().cursorHarness?.ca !== "ready") setWaitingForCaRefresh(false);
   };
-  const openCaTerminal = () => {
-    if (caCommand) void api.openCursorCaInstallTerminal(caCommand).catch((cause) => message(errorText(cause)));
-    setCaCommand(null);
-    setWaitingForCaRefresh(true);
+  const prepareCaInstall = async () => {
+    if (!caCommand) return;
+    try {
+      if (windows) await api.copyCursorText(caCommand);
+      else await api.openCursorCaInstallTerminal(caCommand);
+      setCaCommand(null);
+      setWaitingForCaRefresh(true);
+    } catch (cause) {
+      message(errorText(cause));
+    }
   };
   const content = <CursorCaProvider><CursorCaGate busy={cursorBusy} waitingForRefresh={waitingForCaRefresh} onInitialize={() => void initializeCa()} onRefresh={() => void refreshCa()}>
     <div className={styles.page}>
@@ -303,14 +311,14 @@ export function CursorSettingsPage() {
   return <>
     <PageActions position="left">
       <div className={styles.takeoverActions}>
-        <span className={styles.takeoverStatus}>{cursorTakenOver ? t("已接管") : t("未接管")}</span>
+        <span className={styles.takeoverStatus}>{cursorTakenOver ? t("已连接") : t("未连接")}</span>
         <TooltipTrigger label={takeoverLabel}>
           <Switch
             checked={cursorTakenOver}
             disabled={cursorBusy || (!cursorTakenOver && !caReady)}
             label={takeoverLabel}
             onChange={(enabled) => {
-              if (enabled) void appStore.setCursorEnabled(true);
+              if (enabled) setConfirmEnableTakeover(true);
               else setConfirmDisableTakeover(true);
             }}
           />
@@ -324,7 +332,20 @@ export function CursorSettingsPage() {
       </div>
     </PageActions>
     <PageActions><TooltipTrigger label={caReady ? t("添加模型") : t("请先初始化 CA")}><button className={controls.iconButton} aria-label={t("添加模型")} disabled={!caReady || cursorBusy} onClick={openNew}><Icon icon={addIcon} size="1.1em" /></button></TooltipTrigger></PageActions>
-    <PageContent title="Cursor" sections={[{ key: "cursor-settings", estimatedHeight: estimatedModelHeight, content }]} />
+    <PageContent title={t("IDE 接入")} sections={[{ key: "cursor-settings", estimatedHeight: estimatedModelHeight, content }]} />
+    <ConfirmDialog
+      open={confirmEnableTakeover}
+      title={t("开启 IDE 接入")}
+      cancelLabel={t("取消")}
+      confirmLabel={t("开启接入")}
+      onCancel={() => setConfirmEnableTakeover(false)}
+      onConfirm={() => {
+        setConfirmEnableTakeover(false);
+        void appStore.setCursorEnabled(true);
+      }}
+    >
+      <p>{t("开启后会修改 IDE 的代理设置，并可能关闭正在运行的 Grok Build 和 Cursor 窗口。请先保存工作。开启后用启动器重新打开 IDE，在模型设置中刷新列表。")}</p>
+    </ConfirmDialog>
     <ConfirmDialog
       open={confirmDisableTakeover}
       title={t("关闭接管Cursor？")}
@@ -343,8 +364,15 @@ export function CursorSettingsPage() {
         <CursorModelEditor draft={draft} modelOptions={modelOptions} discovering={discovering} onChange={setDraft} onDiscover={discover} />
       </>}
     </Modal>
-    <ConfirmDialog open={caCommand !== null} title={t("安装本地 CA")} cancelLabel={t("关闭")} confirmLabel={t("打开终端")} onCancel={() => setCaCommand(null)} onConfirm={openCaTerminal}>
-      <div className={styles.editor}><strong>{t("需要授权安装证书")}</strong><span>{t("安装命令已自动复制。点击“打开终端”，将命令粘贴到终端中执行，并按提示输入密码。")}</span><pre className={styles.command}>{caCommand}</pre></div>
+    <ConfirmDialog open={caCommand !== null} title={t("安装本地 CA")} cancelLabel={t("关闭")}
+      confirmLabel={windows ? t("复制命令") : t("打开终端")} onCancel={() => setCaCommand(null)}
+      onConfirm={() => void prepareCaInstall()}>
+      <div className={styles.editor}><strong>{t("需要授权安装证书")}</strong>
+        <span>{windows
+          ? t("这会将本地 CA 加入 Windows 受信任根证书，用于 IDE 代理。请自行在管理员终端运行复制的命令，完成后回到本页刷新。")
+          : t("安装命令已自动复制。点击“打开终端”，将命令粘贴到终端中执行，并按提示输入密码。")}</span>
+        <pre className={styles.command}>{caCommand}</pre>
+      </div>
     </ConfirmDialog>
     <Modal open={settingsGroup !== null} title={t("分组设置")} busy={groupSettingsBusy || cursorBusy} onClose={() => setSettingsGroup(null)} onSubmit={() => void saveGroupSettings()} submitLabel={t("保存")}>
       {settingsGroup && <div className={styles.editor}>

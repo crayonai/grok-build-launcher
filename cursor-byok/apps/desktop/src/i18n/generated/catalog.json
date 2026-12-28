@@ -49,6 +49,11 @@
           "file": "features/plugins/PluginResourcePanels.tsx",
           "line": 344,
           "column": 13
+        },
+        {
+          "file": "shell/AppLayout.tsx",
+          "line": 204,
+          "column": 18
         }
       ]
     },
@@ -163,7 +168,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 153,
+          "line": 155,
           "column": 27
         }
       ]
@@ -232,8 +237,25 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 388,
+          "line": 416,
           "column": 73
+        }
+      ]
+    },
+    "082a738ae620ae34": {
+      "source": "模型设置",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "shell/AppLayout.tsx",
+          "line": 73,
+          "column": 36
+        },
+        {
+          "file": "shell/AppLayout.tsx",
+          "line": 74,
+          "column": 57
         }
       ]
     },
@@ -271,7 +293,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 399,
+          "line": 427,
           "column": 89
         }
       ]
@@ -391,6 +413,18 @@
           "file": "features/calls/CallTable.tsx",
           "line": 132,
           "column": 15
+        }
+      ]
+    },
+    "0dd356be984dd3d0": {
+      "source": "关闭 IDE 接入",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 50,
+          "column": 43
         }
       ]
     },
@@ -520,7 +554,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 398,
+          "line": 426,
           "column": 36
         }
       ]
@@ -532,7 +566,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 322,
+          "line": 330,
           "column": 213
         }
       ]
@@ -551,18 +585,6 @@
           "file": "features/settings/ExternalApiSettingsCard.tsx",
           "line": 49,
           "column": 24
-        }
-      ]
-    },
-    "13a9ac7a68c5fd96": {
-      "source": "CA 仅保存在本机，用于安全解析 Cursor 的 HTTPS 请求。",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorGates.tsx",
-          "line": 21,
-          "column": 65
         }
       ]
     },
@@ -619,17 +641,17 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 326,
+          "line": 334,
           "column": 51
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 326,
+          "line": 334,
           "column": 130
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 341,
+          "line": 362,
           "column": 74
         }
       ]
@@ -672,15 +694,15 @@
         }
       ]
     },
-    "19658d9fa9aa8de4": {
-      "source": "安装中…",
+    "190c045d531f1ad1": {
+      "source": "这会将本地 CA 加入 Windows 受信任根证书，用于 IDE 代理。请自行在管理员终端运行复制的命令，完成后回到本页刷新。",
       "kind": "text",
       "placeholders": [],
       "refs": [
         {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 158,
-          "column": 27
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 372,
+          "column": 13
         }
       ]
     },
@@ -769,7 +791,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 362,
+          "line": 390,
           "column": 52
         }
       ]
@@ -904,7 +926,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 392,
+          "line": 420,
           "column": 89
         }
       ]
@@ -952,7 +974,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 320,
+          "line": 328,
           "column": 136
         }
       ]
@@ -966,20 +988,6 @@
           "file": "features/settings/SettingsPage.tsx",
           "line": 306,
           "column": 24
-        }
-      ]
-    },
-    "23e49479e15e6770": {
-      "source": "发现新版本 {version}",
-      "kind": "template",
-      "placeholders": [
-        "version"
-      ],
-      "refs": [
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 96,
-          "column": 29
         }
       ]
     },
@@ -1030,20 +1038,8 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 154,
-          "column": 13
-        }
-      ]
-    },
-    "296da37506328d89": {
-      "source": "关闭接管Cursor",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 48,
-          "column": 43
+          "line": 129,
+          "column": 18
         }
       ]
     },
@@ -1054,7 +1050,7 @@
       "refs": [
         {
           "file": "shell/AppLayout.tsx",
-          "line": 248,
+          "line": 226,
           "column": 14
         }
       ]
@@ -1083,7 +1079,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 391,
+          "line": 419,
           "column": 186
         }
       ]
@@ -1100,6 +1096,18 @@
         }
       ]
     },
+    "2cce1ddda250f6a3": {
+      "source": "查看安装命令",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorGates.tsx",
+          "line": 22,
+          "column": 188
+        }
+      ]
+    },
     "2cd0f3be8738a86c": {
       "source": "取消",
       "kind": "text",
@@ -1112,12 +1120,17 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 331,
+          "line": 339,
           "column": 20
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 362,
+          "line": 352,
+          "column": 20
+        },
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 390,
           "column": 76
         },
         {
@@ -1177,12 +1190,7 @@
         },
         {
           "file": "shell/AppLayout.tsx",
-          "line": 238,
-          "column": 20
-        },
-        {
-          "file": "shell/AppLayout.tsx",
-          "line": 249,
+          "line": 227,
           "column": 20
         }
       ]
@@ -1194,7 +1202,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 330,
+          "line": 351,
           "column": 14
         }
       ]
@@ -1251,7 +1259,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 405,
+          "line": 433,
           "column": 70
         }
       ]
@@ -1292,18 +1300,6 @@
         }
       ]
     },
-    "2f7ba5fd1d12f7f9": {
-      "source": "打开使用教程？",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "shell/AppLayout.tsx",
-          "line": 237,
-          "column": 14
-        }
-      ]
-    },
     "2f9daa828907b93f": {
       "source": "删除",
       "kind": "text",
@@ -1321,7 +1317,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 362,
+          "line": 390,
           "column": 99
         },
         {
@@ -1367,12 +1363,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 355,
+          "line": 383,
           "column": 35
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 358,
+          "line": 386,
           "column": 41
         }
       ]
@@ -1418,7 +1414,7 @@
         },
         {
           "file": "shell/AppLayout.tsx",
-          "line": 250,
+          "line": 228,
           "column": 21
         }
       ]
@@ -1430,7 +1426,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 390,
+          "line": 418,
           "column": 123
         }
       ]
@@ -1597,7 +1593,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 85,
+          "line": 82,
           "column": 45
         }
       ]
@@ -1645,6 +1641,18 @@
         }
       ]
     },
+    "3d52574ce1500561": {
+      "source": "未连接",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 314,
+          "column": 79
+        }
+      ]
+    },
     "3da0bf1610ff5db5": {
       "source": "推荐内容",
       "kind": "text",
@@ -1676,7 +1684,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 322,
+          "line": 330,
           "column": 199
         }
       ]
@@ -1688,7 +1696,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 346,
+          "line": 367,
           "column": 80
         },
         {
@@ -1820,7 +1828,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 162,
+          "line": 164,
           "column": 27
         }
       ]
@@ -1858,7 +1866,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 128,
+          "line": 106,
           "column": 17
         }
       ]
@@ -1898,20 +1906,6 @@
           "file": "shared/ui/Pagination.tsx",
           "line": 20,
           "column": 12
-        }
-      ]
-    },
-    "492042ed1fdc29ed": {
-      "source": "版本 {version} 可以安装",
-      "kind": "template",
-      "placeholders": [
-        "version"
-      ],
-      "refs": [
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 153,
-          "column": 13
         }
       ]
     },
@@ -1966,7 +1960,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 391,
+          "line": 419,
           "column": 34
         }
       ]
@@ -1993,8 +1987,20 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 341,
+          "line": 362,
           "column": 703
+        }
+      ]
+    },
+    "4a2858feb05615ea": {
+      "source": "IDE 通过本地代理读取已保存的模型。信任本地证书后，刷新本页并开启 IDE 接入。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorGates.tsx",
+          "line": 21,
+          "column": 12
         }
       ]
     },
@@ -2055,11 +2061,6 @@
           "file": "shell/ads/AdMenu.tsx",
           "line": 72,
           "column": 99
-        },
-        {
-          "file": "shell/AppLayout.tsx",
-          "line": 204,
-          "column": 67
         }
       ]
     },
@@ -2145,7 +2146,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 199,
+          "line": 201,
           "column": 13
         }
       ]
@@ -2159,23 +2160,6 @@
           "file": "features/home/overview/OverviewTimeRangeFilter.tsx",
           "line": 122,
           "column": 70
-        }
-      ]
-    },
-    "5319e7374f78fb38": {
-      "source": "已接管",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 306,
-          "column": 68
-        },
-        {
-          "file": "shell/AppLayout.tsx",
-          "line": 224,
-          "column": 51
         }
       ]
     },
@@ -2211,7 +2195,7 @@
         {
           "file": "features/models/CursorGates.tsx",
           "line": 22,
-          "column": 205
+          "column": 202
         }
       ]
     },
@@ -2239,7 +2223,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 257,
+          "line": 259,
           "column": 47
         }
       ]
@@ -2275,7 +2259,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 326,
+          "line": 334,
           "column": 63
         }
       ]
@@ -2309,7 +2293,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 391,
+          "line": 419,
           "column": 83
         }
       ]
@@ -2357,6 +2341,23 @@
           "file": "features/settings/TabSettingsCard.tsx",
           "line": 84,
           "column": 20
+        }
+      ]
+    },
+    "59db35f68ee76132": {
+      "source": "开启 IDE 接入",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 50,
+          "column": 60
+        },
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 338,
+          "column": 14
         }
       ]
     },
@@ -2422,8 +2423,20 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 321,
+          "line": 329,
           "column": 124
+        }
+      ]
+    },
+    "5be0323e8adcaeae": {
+      "source": "已连接",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 314,
+          "column": 68
         }
       ]
     },
@@ -2451,20 +2464,6 @@
         }
       ]
     },
-    "5d59857bf039cac9": {
-      "source": "Cursor 助手 v{version}",
-      "kind": "template",
-      "placeholders": [
-        "version"
-      ],
-      "refs": [
-        {
-          "file": "shell/AppHeader.tsx",
-          "line": 34,
-          "column": 18
-        }
-      ]
-    },
     "5f600b307b4eb0fb": {
       "source": "API 密钥",
       "kind": "text",
@@ -2484,7 +2483,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 59,
+          "line": 56,
           "column": 40
         }
       ]
@@ -2496,7 +2495,7 @@
       "refs": [
         {
           "file": "shell/AppLayout.tsx",
-          "line": 254,
+          "line": 232,
           "column": 11
         }
       ]
@@ -2524,6 +2523,18 @@
           "file": "features/plugins/PluginResourcePanels.tsx",
           "line": 351,
           "column": 134
+        }
+      ]
+    },
+    "605c82dd96bc6ce0": {
+      "source": "复制命令",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 368,
+          "column": 31
         }
       ]
     },
@@ -2685,18 +2696,6 @@
         }
       ]
     },
-    "651f274470153a05": {
-      "source": "软件更新",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 151,
-          "column": 18
-        }
-      ]
-    },
     "652ec5d40c29fd6a": {
       "source": "速度 {speed} tokens/s · 首字 {firstText} ms · 总耗时 {duration} ms · 输出 {tokens} tokens{estimated} · 返回：{output}",
       "kind": "template",
@@ -2790,12 +2789,12 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 139,
+          "line": 117,
           "column": 18
         },
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 145,
+          "line": 123,
           "column": 16
         }
       ]
@@ -2833,6 +2832,18 @@
           "file": "shell/AppLayout.tsx",
           "line": 80,
           "column": 47
+        }
+      ]
+    },
+    "69a58fe7d9050cd7": {
+      "source": "开启接入",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 340,
+          "column": 21
         }
       ]
     },
@@ -2909,18 +2920,6 @@
         }
       ]
     },
-    "6e86570183c3cdd0": {
-      "source": "当前已是最新版本",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 96,
-          "column": 78
-        }
-      ]
-    },
     "7005693f4f050bce": {
       "source": "缓存读写 {cost}",
       "kind": "template",
@@ -2942,7 +2941,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 319,
+          "line": 327,
           "column": 105
         }
       ]
@@ -3084,7 +3083,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 386,
+          "line": 414,
           "column": 67
         }
       ]
@@ -3100,20 +3099,6 @@
           "file": "features/plugins/PluginResourcePanels.tsx",
           "line": 81,
           "column": 18
-        }
-      ]
-    },
-    "7d9f043f8f7ab45c": {
-      "source": "发现新版本 {version}，可在设置中安装",
-      "kind": "template",
-      "placeholders": [
-        "version"
-      ],
-      "refs": [
-        {
-          "file": "App.tsx",
-          "line": 62,
-          "column": 21
         }
       ]
     },
@@ -3162,18 +3147,6 @@
           "file": "features/models/CursorGates.tsx",
           "line": 22,
           "column": 121
-        }
-      ]
-    },
-    "7f68ebad19ba6bcd": {
-      "source": "检查更新",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 162,
-          "column": 37
         }
       ]
     },
@@ -3238,7 +3211,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 197,
+          "line": 199,
           "column": 11
         }
       ]
@@ -3277,12 +3250,12 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 115,
+          "line": 93,
           "column": 18
         },
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 121,
+          "line": 99,
           "column": 16
         }
       ]
@@ -3335,7 +3308,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 72,
+          "line": 69,
           "column": 25
         }
       ]
@@ -3461,18 +3434,6 @@
         }
       ]
     },
-    "8cbcf741e727dbf7": {
-      "source": "模型配置",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "shell/AppLayout.tsx",
-          "line": 76,
-          "column": 29
-        }
-      ]
-    },
     "8ccaf87ddb9ca3f4": {
       "source": "旧版配置",
       "kind": "text",
@@ -3509,7 +3470,7 @@
       "refs": [
         {
           "file": "shell/AppLayout.tsx",
-          "line": 256,
+          "line": 234,
           "column": 16
         }
       ]
@@ -3559,7 +3520,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 406,
+          "line": 434,
           "column": 87
         }
       ]
@@ -3583,7 +3544,7 @@
       "refs": [
         {
           "file": "shell/AppLayout.tsx",
-          "line": 74,
+          "line": 70,
           "column": 39
         }
       ]
@@ -3609,37 +3570,6 @@
           "file": "features/settings/SettingsPage.tsx",
           "line": 159,
           "column": 7
-        }
-      ]
-    },
-    "92e26b27d5ea8f0e": {
-      "source": "检查更新失败：{error}",
-      "kind": "template",
-      "placeholders": [
-        "error"
-      ],
-      "refs": [
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 99,
-          "column": 15
-        }
-      ]
-    },
-    "9305c0e13642cab4": {
-      "source": "未接管",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 306,
-          "column": 79
-        },
-        {
-          "file": "shell/AppLayout.tsx",
-          "line": 224,
-          "column": 62
         }
       ]
     },
@@ -3674,7 +3604,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 362,
+          "line": 390,
           "column": 250
         }
       ]
@@ -3713,18 +3643,6 @@
         }
       ]
     },
-    "96f7642963ca0dbf": {
-      "source": "开启接管Cursor",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 48,
-          "column": 61
-        }
-      ]
-    },
     "9845c165151daee3": {
       "source": "已使用",
       "kind": "text",
@@ -3751,18 +3669,6 @@
         }
       ]
     },
-    "997ec8201c2adeda": {
-      "source": "打开终端安装 CA",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorGates.tsx",
-          "line": 22,
-          "column": 188
-        }
-      ]
-    },
     "99ac861433209a53": {
       "source": "开启后，所有外部请求都必须提供此密钥。",
       "kind": "text",
@@ -3784,18 +3690,6 @@
           "file": "features/plugins/PluginResourcePanels.tsx",
           "line": 498,
           "column": 111
-        }
-      ]
-    },
-    "9b1b7ed518ee401d": {
-      "source": "将在系统浏览器中打开使用教程，是否继续？",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "shell/AppLayout.tsx",
-          "line": 243,
-          "column": 11
         }
       ]
     },
@@ -3838,6 +3732,18 @@
         }
       ]
     },
+    "9d15170ffef5b4e0": {
+      "source": "开启后会修改 IDE 的代理设置，并可能关闭正在运行的 Grok Build 和 Cursor 窗口。请先保存工作。开启后用启动器重新打开 IDE，在模型设置中刷新列表。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 347,
+          "column": 11
+        }
+      ]
+    },
     "9db205c6055bacc4": {
       "source": "插件运行时初始化失败",
       "kind": "text",
@@ -3862,7 +3768,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 72,
+          "line": 69,
           "column": 40
         }
       ]
@@ -4005,7 +3911,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 208,
+          "line": 210,
           "column": 22
         }
       ]
@@ -4029,7 +3935,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 112,
+          "line": 90,
           "column": 29
         }
       ]
@@ -4041,12 +3947,12 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 127,
+          "line": 105,
           "column": 18
         },
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 133,
+          "line": 111,
           "column": 16
         }
       ]
@@ -4058,12 +3964,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 341,
+          "line": 362,
           "column": 432
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 349,
+          "line": 377,
           "column": 193
         },
         {
@@ -4167,20 +4073,8 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 136,
+          "line": 138,
           "column": 15
-        }
-      ]
-    },
-    "a5fb6189a8ad011d": {
-      "source": "打开教程",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "shell/AppLayout.tsx",
-          "line": 239,
-          "column": 21
         }
       ]
     },
@@ -4222,7 +4116,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 341,
+          "line": 362,
           "column": 715
         }
       ]
@@ -4275,20 +4169,6 @@
           "file": "features/models/CursorModelCards.tsx",
           "line": 266,
           "column": 131
-        }
-      ]
-    },
-    "a80b53f8848e6d27": {
-      "source": "安装更新失败：{error}",
-      "kind": "template",
-      "placeholders": [
-        "error"
-      ],
-      "refs": [
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 108,
-          "column": 15
         }
       ]
     },
@@ -4350,7 +4230,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 59,
+          "line": 56,
           "column": 25
         }
       ]
@@ -4364,18 +4244,6 @@
           "file": "features/models/CursorModelEditor.tsx",
           "line": 161,
           "column": 118
-        }
-      ]
-    },
-    "ac69f68b7010ec79": {
-      "source": "下载并安装",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 158,
-          "column": 39
         }
       ]
     },
@@ -4414,7 +4282,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 140,
+          "line": 118,
           "column": 17
         }
       ]
@@ -4441,12 +4309,12 @@
         },
         {
           "file": "shell/AppLayout.tsx",
-          "line": 270,
+          "line": 248,
           "column": 64
         },
         {
           "file": "shell/AppLayout.tsx",
-          "line": 270,
+          "line": 248,
           "column": 125
         }
       ]
@@ -4540,7 +4408,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 349,
+          "line": 377,
           "column": 49
         }
       ]
@@ -4617,7 +4485,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 85,
+          "line": 82,
           "column": 25
         }
       ]
@@ -4679,8 +4547,8 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 346,
-          "column": 103
+          "line": 368,
+          "column": 43
         }
       ]
     },
@@ -4781,7 +4649,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 200,
+          "line": 202,
           "column": 13
         }
       ]
@@ -4837,7 +4705,7 @@
       "refs": [
         {
           "file": "shell/AppLayout.tsx",
-          "line": 261,
+          "line": 239,
           "column": 24
         }
       ]
@@ -4861,12 +4729,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 354,
+          "line": 382,
           "column": 45
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 357,
+          "line": 385,
           "column": 42
         }
       ]
@@ -4983,7 +4851,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 341,
+          "line": 362,
           "column": 62
         }
       ]
@@ -5217,7 +5085,7 @@
       "refs": [
         {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 116,
+          "line": 94,
           "column": 17
         }
       ]
@@ -5234,7 +5102,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 354,
+          "line": 382,
           "column": 27
         }
       ]
@@ -5246,7 +5114,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 341,
+          "line": 362,
           "column": 675
         },
         {
@@ -5333,7 +5201,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 339,
+          "line": 360,
           "column": 11
         }
       ]
@@ -5359,7 +5227,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 351,
+          "line": 379,
           "column": 27
         }
       ]
@@ -5385,7 +5253,7 @@
       "refs": [
         {
           "file": "shell/AppLayout.tsx",
-          "line": 190,
+          "line": 188,
           "column": 54
         }
       ]
@@ -5409,7 +5277,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 347,
+          "line": 370,
           "column": 47
         }
       ]
@@ -5549,7 +5417,7 @@
         },
         {
           "file": "shell/AppLayout.tsx",
-          "line": 78,
+          "line": 75,
           "column": 29
         }
       ]
@@ -5664,7 +5532,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 220,
+          "line": 222,
           "column": 26
         }
       ]
@@ -5726,7 +5594,7 @@
       "refs": [
         {
           "file": "shell/AppLayout.tsx",
-          "line": 75,
+          "line": 71,
           "column": 44
         }
       ]
@@ -5926,7 +5794,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 351,
+          "line": 379,
           "column": 44
         }
       ]
@@ -5938,8 +5806,8 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 347,
-          "column": 77
+          "line": 373,
+          "column": 13
         }
       ]
     },
@@ -5993,7 +5861,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 318,
+          "line": 326,
           "column": 98
         }
       ]
@@ -6005,7 +5873,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 346,
+          "line": 367,
           "column": 53
         }
       ]
@@ -6062,6 +5930,23 @@
           "file": "features/settings/PricingSettingsCard.tsx",
           "line": 153,
           "column": 24
+        }
+      ]
+    },
+    "f11dbe43f8b3a5a5": {
+      "source": "IDE 接入",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 335,
+          "column": 25
+        },
+        {
+          "file": "shell/AppLayout.tsx",
+          "line": 77,
+          "column": 67
         }
       ]
     },
@@ -6331,11 +6216,6 @@
           "file": "features/plugins/PluginManagementPage.tsx",
           "line": 112,
           "column": 19
-        },
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 162,
-          "column": 25
         }
       ]
     },
@@ -6390,7 +6270,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 332,
+          "line": 353,
           "column": 21
         }
       ]
@@ -6473,9 +6353,14 @@
       "placeholders": [],
       "refs": [
         {
+          "file": "App.tsx",
+          "line": 19,
+          "column": 12
+        },
+        {
           "file": "shell/AppLayout.tsx",
           "line": 81,
-          "column": 48
+          "column": 44
         }
       ]
     },
@@ -6525,18 +6410,6 @@
           "file": "features/settings/TabSettingsCard.tsx",
           "line": 37,
           "column": 91
-        }
-      ]
-    },
-    "ff66b1c7e010bbc2": {
-      "source": "请在终端中粘贴授权命令并输入密码，完成后点击下方按钮",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorGates.tsx",
-          "line": 21,
-          "column": 31
         }
       ]
     },

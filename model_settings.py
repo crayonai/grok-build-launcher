@@ -8,7 +8,7 @@ import subprocess
 from tkinter import filedialog, messagebox, ttk
 from urllib.error import HTTPError
 
-from start_grok import (DEFAULT_GATEWAY, discover_models, find_desktop, load_models,
+from start_grok import (DEFAULT_GATEWAY, delete_model, discover_models, find_desktop, load_models,
                         program_paths, save_model, save_paths, test_model)
 
 
@@ -62,18 +62,21 @@ class ModelSettings:
                              "\n请选择服务商支持的协议，保存后可测试或启动。",
                   foreground="#425a60").grid(row=8, column=0, columnspan=3, sticky="w", pady=10)
         actions = ttk.Frame(frame)
-        actions.grid(row=9, column=0, columnspan=3, sticky="e", pady=8)
-        self.test = ttk.Button(actions, text="测试已保存模型", command=self.test_saved)
-        self.test.pack(side="left", padx=(0, 10))
-        self.save = ttk.Button(actions, text="保存", command=self.save_changes)
-        self.save.pack(side="left", padx=(0, 10))
+        actions.grid(row=9, column=0, columnspan=3, sticky="ew", pady=8)
+        self.delete = ttk.Button(actions, text="删除模型", command=self.delete_selected)
+        self.delete.pack(side="left")
+        self.delete.state(["disabled"])
         self.launch = ttk.Button(actions, text="启动 Grok Build", command=self.launch_desktop)
-        self.launch.pack(side="left")
+        self.launch.pack(side="right")
+        self.save = ttk.Button(actions, text="保存", command=self.save_changes)
+        self.save.pack(side="right", padx=(0, 10))
+        self.test = ttk.Button(actions, text="测试已保存模型", command=self.test_saved)
+        self.test.pack(side="right", padx=(0, 10))
         ttk.Label(frame, textvariable=self.status, foreground="#14634c", wraplength=560).grid(
             row=10, column=0, columnspan=3, sticky="w", pady=(8, 0))
         self.buttons = (self.new, self.fetch, self.save, self.test, self.selector, self.address,
                         self.key, self.reveal, self.protocol, self.model_id, self.label, self.context, self.paths,
-                        self.launch)
+                        self.launch, self.delete)
         self.gateway_loaded = False
         self.run(load_models, self.loaded)
 
@@ -135,6 +138,8 @@ class ModelSettings:
                 return
             for button in self.buttons:
                 button.state(["!disabled"])
+            if self.current is None:
+                self.delete.state(["disabled"])
             try:
                 done(future.result())
             except HTTPError as exc:
@@ -160,6 +165,7 @@ class ModelSettings:
         if self.selector.current() < 0:
             return
         self.current = self.models[self.selector.current()]
+        self.delete.state(["!disabled"])
         self.model_id["values"] = []
         for name, field in self.fields.items():
             field.set(self.current.get(name) or "")
@@ -171,6 +177,7 @@ class ModelSettings:
 
     def add(self):
         self.current = None
+        self.delete.state(["disabled"])
         self.selector.set("")
         self.model_id["values"] = []
         for field in self.fields.values():
@@ -239,6 +246,25 @@ class ModelSettings:
             self.status.set("已保存。请测试模型或启动 Grok Build。")
 
         self.run(lambda: save_model(model, previous), saved)
+
+    def delete_selected(self):
+        model = self.current
+        if model is None:
+            return
+        if not messagebox.askyesno(
+            "删除模型",
+            f"确定删除已保存的模型 {model['display_name']}？\n模型 ID 为 {model['model_id']}。\n\n"
+            "删除后需要重新添加才能使用。未保存的编辑也会丢失。",
+            parent=self.root, default=messagebox.NO,
+        ):
+            return
+        self.status.set("正在删除模型…")
+
+        def deleted(models):
+            self.loaded(models)
+            self.status.set("已删除。请完全退出 Grok Build 和 IDE，再用启动器刷新模型列表。")
+
+        self.run(lambda: delete_model(model), deleted)
 
     def saved_model(self):
         try:

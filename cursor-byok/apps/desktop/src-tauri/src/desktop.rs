@@ -36,9 +36,41 @@ struct DesktopRuntime {
     shutdown: CancellationToken,
     server: Mutex<Option<JoinHandle<Result<()>>>>,
     exiting: AtomicBool,
+    settings_open: AtomicBool,
     server_addr: std::net::SocketAddr,
     #[cfg(target_os = "macos")]
     show_dock_icon: AtomicBool,
+}
+
+/// The WebView cannot supply a command or file path. Only use the launcher that started us.
+#[tauri::command]
+async fn open_model_settings(app: AppHandle) -> std::result::Result<(), String> {
+    let runtime = app.state::<DesktopRuntime>();
+    if runtime.settings_open.swap(true, Ordering::AcqRel) {
+        return Err("模型设置窗口已打开，请切换到该窗口。".into());
+    }
+    let result = tauri::async_runtime::spawn_blocking(|| {
+        let launcher = std::env::var_os("GROK_BUILD_LAUNCHER")
+            .map(std::path::PathBuf::from)
+            .filter(|path| path.is_absolute() && path.is_file())
+            .ok_or("请先通过 Start-GrokBuild.cmd 启动网关，或双击 Model-Settings.cmd。")?;
+        let python = std::env::var_os("GROK_BUILD_PYTHON")
+            .map(std::path::PathBuf::from)
+            .filter(|path| path.is_absolute() && path.is_file())
+            .ok_or("未找到 Python，请重新运行 Start-GrokBuild.cmd。")?;
+        let status = Command::new(python)
+            .args(["-B", "-X", "utf8"])
+            .arg(launcher)
+            .arg("--settings")
+            .status()
+            .map_err(|error| format!("无法打开模型设置：{error}"))?;
+        if !status.success() {
+            return Err("设置窗口异常退出，请运行 Model-Settings.cmd 检查。".into());
+        }
+        Ok(())
+    }).await;
+    runtime.settings_open.store(false, Ordering::Release);
+    result.map_err(|error| error.to_string())?
 }
 
 #[cfg(target_os = "macos")]
@@ -257,6 +289,7 @@ pub fn run() -> ExitCode {
     let app = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             open_terminal_with_command,
+            open_model_settings,
             crate::update::check_portable_update,
             crate::update::install_portable_update,
             set_dock_icon_visible,
@@ -319,6 +352,7 @@ pub fn run() -> ExitCode {
                 shutdown,
                 server: Mutex::new(Some(task)),
                 exiting: AtomicBool::new(false),
+                settings_open: AtomicBool::new(false),
                 server_addr: address,
                 #[cfg(target_os = "macos")]
                 show_dock_icon: AtomicBool::new(desktop_settings.show_dock_icon),

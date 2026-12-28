@@ -23,7 +23,12 @@ from zipfile import BadZipFile, ZipFile
 from desktop_setup import BACKEND, DATA_DIR, apply_changes, desktop_engine, desktop_state, pending_changes
 PATHS_FILE = DATA_DIR / "launcher-paths.json"
 DEFAULT_GATEWAY = DATA_DIR / "cursor-byok/cursor-byok-desktop.exe"
-GATEWAY_SHA256 = "d9624f9bad01d05af8b612e94d9237b65284594502bae992b1ef9b3ea8fc44d7"
+GATEWAY_SHA256 = "1664e1968f42a1db39cc233cc8072f7889a313257694f00bb04792c87016a274"
+PREVIOUS_GATEWAY_HASHES = {
+    "d8b5cebe23edd44f8802c9b295d20d720c3c6abee28eaaa56d438cd6bfcd0556",
+    "d9624f9bad01d05af8b612e94d9237b65284594502bae992b1ef9b3ea8fc44d7",
+    "9738e54bdf58a16a94c616af05af8595b97bafeebe93afcea373f2d991d59235",
+}
 GATEWAY_URL = "https://github.com/hainuoli/cursor-byok/releases/download/v1.1.0/cursor-byok-1.1.0-windows-amd64.zip"
 GATEWAY_DB = Path.home() / ".cursor-byok-v3/cursor-byok.db"
 LOCAL = BACKEND + "/__byok-api__"
@@ -76,8 +81,10 @@ def check_gateway(gateway):
     if not gateway.is_absolute() or not gateway.is_file():
         raise RuntimeError(f"找不到 BYOK 网关，请在模型设置中选择程序路径。\n{gateway}")
     with gateway.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != GATEWAY_SHA256:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if digest != GATEWAY_SHA256 and digest not in PREVIOUS_GATEWAY_HASHES:
             raise RuntimeError(f"BYOK 网关校验失败，请选择已验证的 1.1.0 版本。\n{gateway}")
+    return digest
 
 
 def save_paths(desktop, gateway):
@@ -117,7 +124,7 @@ def initial_model():
     }
 
 
-def install_gateway():
+def install_gateway(upgrade=False):
     """Use the bundled copy for offline setup, or the pinned release when running from source."""
     bundled = Path(__file__).parent / DEFAULT_GATEWAY.name
     DEFAULT_GATEWAY.parent.mkdir(parents=True, exist_ok=True)
@@ -138,7 +145,16 @@ def install_gateway():
                     staged.write_bytes(package.read(entry))
             except (OSError, BadZipFile, KeyError) as exc:
                 raise RuntimeError("下载网关失败，请检查网络连接或使用包含网关的完整包。") from exc
-        check_gateway(staged)
+        digest = check_gateway(staged)
+        if upgrade:
+            if digest != GATEWAY_SHA256 or check_gateway(DEFAULT_GATEWAY) not in PREVIOUS_GATEWAY_HASHES:
+                raise RuntimeError("网关版本已变化，请重新启动。")
+            backup = DATA_DIR / "backups" / uuid4().hex / DEFAULT_GATEWAY.name
+            backup.parent.mkdir(parents=True)
+            backup.write_bytes(DEFAULT_GATEWAY.read_bytes())
+            check_gateway(backup)
+            staged.replace(DEFAULT_GATEWAY)
+            return
         try:
             staged.rename(DEFAULT_GATEWAY)
         except FileExistsError:
@@ -193,13 +209,19 @@ def start_gateway():
     _, gateway = program_paths()
     if gateway == DEFAULT_GATEWAY and not gateway.exists():
         install_gateway()
-    check_gateway(gateway)
+    digest = check_gateway(gateway)
     owner = listener()
     if owner and Path(owner) != gateway:
         raise RuntimeError(f"9182 端口已被其他程序占用。\n{owner}")
     if not owner:
+        bundled = Path(__file__).parent / gateway.name
+        if gateway == DEFAULT_GATEWAY and digest in PREVIOUS_GATEWAY_HASHES and bundled.is_file():
+            install_gateway(upgrade=True)
         prepare_gateway_port(GATEWAY_DB)
         env = os.environ.copy()
+        env["GROK_BUILD_LAUNCHER"] = str(Path(__file__).resolve())
+        pythonw = Path(sys.executable).with_name("pythonw.exe")
+        env["GROK_BUILD_PYTHON"] = str(pythonw if pythonw.is_file() else Path(sys.executable))
         env["NO_PROXY"] = "localhost,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
         process = subprocess.Popen([gateway], cwd=gateway.parent, env=env)
         deadline = time.monotonic() + 35
@@ -303,6 +325,13 @@ def save_model(model, previous=None):
     if previous:
         return request(MODELS + "/" + previous["model_hash"], model, method="PUT")
     return request(MODELS, {"models": [model]})[0]
+
+
+def delete_model(model):
+    if model not in request(MODELS):
+        raise ValueError("模型已被其他窗口修改或删除，请重新打开设置。")
+    request(MODELS + "/" + model["model_hash"], method="DELETE")
+    return request(MODELS)
 
 
 def test_model(model):
