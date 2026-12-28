@@ -34,6 +34,8 @@
 
 ## 源码与维护
 
+启动器源码和文档采用 [MIT 许可证](LICENSE)。`cursor-byok/` 中的网关及其依赖沿用各自的许可证和版权声明。
+
 `cursor-byok/` 包含桌面前端、Rust 服务、协议定义、构建脚本和测试。它与启动器一起提交，普通 Git 克隆或下载源码 ZIP 即可取得完整源码。首次导入基于 `hainuoli/cursor-byok` 的提交 `1f84c61c0095e2ed7d50e9959923d14e1e520e0c`。保留原始 [MIT 许可](cursor-byok/LICENSE) 和 [第三方许可](cursor-byok/THIRD-PARTY-LICENSES.md)。
 
 本地构建默认关闭上游自动更新。仓库内的 `cursor-byok/.github/` 保留原构建资料，GitHub Actions 只识别仓库根目录下的工作流。
