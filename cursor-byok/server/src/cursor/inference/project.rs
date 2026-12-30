@@ -53,9 +53,8 @@ pub(crate) fn project(
             }
         }
     }
-    if model.context_window_tokens.is_none() {
-        model.context_window_tokens = configured_context_window_tokens;
-    }
+    model.context_window_tokens =
+        effective_window(model.context_window_tokens, configured_context_window_tokens);
 
     let tools = input
         .tools
@@ -245,6 +244,13 @@ fn is_task_tool(name: &str) -> bool {
     name.eq_ignore_ascii_case("Task")
 }
 
+pub(super) fn effective_window(requested: Option<u64>, configured: Option<u64>) -> Option<u64> {
+    match (requested, configured) {
+        (Some(requested), Some(configured)) => Some(requested.min(configured)),
+        _ => requested.or(configured),
+    }
+}
+
 pub(crate) fn requested_context_window(
     requested: Option<&pb::InferenceRequestedModel>,
 ) -> Result<Option<u64>> {
@@ -421,7 +427,7 @@ mod tests {
     }
 
     #[test]
-    fn selector_context_becomes_the_model_window() {
+    fn configured_window_caps_the_selector() {
         let request = project(
             &pb::InferenceStreamRequest {
                 requested_model: Some(requested_context("200k")),
@@ -432,7 +438,7 @@ mod tests {
             &[],
         )
         .unwrap();
-        assert_eq!(request.model.context_window_tokens, Some(200_000));
+        assert_eq!(request.model.context_window_tokens, Some(100_000));
     }
 
     #[test]

@@ -24,7 +24,9 @@ from desktop_setup import BACKEND, DATA_DIR, apply_changes, desktop_engine, desk
 PATHS_FILE = DATA_DIR / "launcher-paths.json"
 DEFAULT_GATEWAY = DATA_DIR / "cursor-byok/cursor-byok-desktop.exe"
 GATEWAY_SHA256 = "1664e1968f42a1db39cc233cc8072f7889a313257694f00bb04792c87016a274"
+CONTEXT_GATEWAY_SHA256 = "040d6701da7a3dd8e4d4871c9baec7eff904b2bc36a7f5f358a5c2ab9e6ffc00"
 PREVIOUS_GATEWAY_HASHES = {
+    "45c90655df03e2e968e5a4a03bbfdc82d734a1087522d83698cc4620c20fcc7e",
     "d8b5cebe23edd44f8802c9b295d20d720c3c6abee28eaaa56d438cd6bfcd0556",
     "d9624f9bad01d05af8b612e94d9237b65284594502bae992b1ef9b3ea8fc44d7",
     "9738e54bdf58a16a94c616af05af8595b97bafeebe93afcea373f2d991d59235",
@@ -82,7 +84,7 @@ def check_gateway(gateway):
         raise RuntimeError(f"找不到 BYOK 网关，请在模型设置中选择程序路径。\n{gateway}")
     with gateway.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if digest != GATEWAY_SHA256 and digest not in PREVIOUS_GATEWAY_HASHES:
+        if digest not in (GATEWAY_SHA256, CONTEXT_GATEWAY_SHA256) and digest not in PREVIOUS_GATEWAY_HASHES:
             raise RuntimeError(f"BYOK 网关校验失败，请选择已验证的 1.1.0 版本。\n{gateway}")
     return digest
 

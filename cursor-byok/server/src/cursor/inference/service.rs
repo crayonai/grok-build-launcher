@@ -18,7 +18,7 @@ use crate::{
         protocol::{connect, proto::inference as pb},
         services::official_catalog::{OfficialCatalog, OfficialSlug, TokenKey},
         tools::subagent_models::{self},
-        transport::{OutputHub, TransportRegistry},
+        transport::{OrderedInbox, OutputHub, TransportRegistry},
     },
     model::{ModelConfig, ModelInvocation, ModelType, Usage},
     provider::{ModelEvent, Provider},
@@ -51,7 +51,7 @@ pub(crate) enum InferenceRoute {
 pub(crate) struct Run {
     input: mpsc::Sender<pb::RunInferenceClientMessage>,
     output: Arc<OutputHub>,
-    next_seqno: AsyncMutex<i64>,
+    inbox: AsyncMutex<OrderedInbox<pb::RunInferenceClientMessage>>,
     subscriptions: Mutex<Subscriptions>,
 }
 
@@ -213,7 +213,7 @@ impl InferenceService {
             let run = Arc::new(Run {
                 input: sender,
                 output: output.clone(),
-                next_seqno: AsyncMutex::new(0),
+                inbox: AsyncMutex::new(OrderedInbox::starting_at(0)),
                 subscriptions: Mutex::default(),
             });
             tokio::spawn(serve(
@@ -374,21 +374,20 @@ impl InferenceService {
 
 impl Run {
     pub async fn append(&self, seqno: i64, message: pb::RunInferenceClientMessage) -> Result<()> {
-        let mut next = self.next_seqno.lock().await;
-        if seqno < *next {
-            return Ok(());
-        }
-        if seqno != *next {
+        let mut inbox = self.inbox.lock().await;
+        // Bidi uploads overlap. A heartbeat can arrive before a large model request.
+        if seqno > inbox.next_sequence().saturating_add(64) {
             return Err(Error::Protocol(format!(
-                "RunInference append sequence {seqno} differs from expected {}",
-                *next
+                "RunInference append sequence {seqno} is too far ahead of {}",
+                inbox.next_sequence()
             )));
         }
-        self.input
-            .send(message)
-            .await
-            .map_err(|_| Error::Protocol("RunInference stream has ended".into()))?;
-        *next += 1;
+        for (_, message) in inbox.push(seqno, message) {
+            self.input
+                .send(message)
+                .await
+                .map_err(|_| Error::Protocol("RunInference stream has ended".into()))?;
+        }
         Ok(())
     }
 }
@@ -422,7 +421,8 @@ async fn serve(context: ServeContext, mut input: mpsc::Receiver<pb::RunInference
                     project::requested_context_window(request.requested_model.as_ref())
                         .ok()
                         .flatten();
-                run_context_window = requested_window.or(configured_context_window);
+                run_context_window =
+                    project::effective_window(requested_window, configured_context_window);
                 if run_context_window.is_none() {
                     tracing::info!(
                         request_id = %run_id,
@@ -457,7 +457,7 @@ async fn serve(context: ServeContext, mut input: mpsc::Receiver<pb::RunInference
                     );
                     continue;
                 }
-                let request =
+                let mut request =
                     match project::project(&request, &model_id, run_context_window, &models) {
                         Ok(request) => request,
                         Err(error) => {
@@ -466,6 +466,13 @@ async fn serve(context: ServeContext, mut input: mpsc::Receiver<pb::RunInference
                         }
                     };
                 let context_window_tokens = request.model.context_window_tokens;
+                // Cursor owns the history and decides when to summarize. A local
+                // estimate can exceed its budget before the provider's token count
+                // triggers summarization, and can also reject the summary itself.
+                if invoke.purpose == pb::RunInferenceInvocationPurpose::ContextSummarization as i32 {
+                    let limit = request.model.max_output_tokens.get_or_insert(4096);
+                    *limit = (*limit).min(4096);
+                }
                 let cancellation = CancellationToken::new();
                 invocations.lock().insert(id.clone(), cancellation.clone());
                 tasks.spawn(serve_invocation(
@@ -611,8 +618,36 @@ fn run_ready(
     let name = display_name.to_ascii_lowercase();
     let claude = anthropic && name.contains("claude");
     let gpt5 = !anthropic && name.starts_with("gpt-5");
+    let mut resolved_model = request.requested_model.clone().unwrap_or_default();
+    resolved_model.model_id = model_id.to_owned();
+    let selected = project::requested_context_window(request.requested_model.as_ref())
+        .ok()
+        .flatten();
+    let window = project::effective_window(selected, model.and_then(|m| m.context_window_tokens));
+    if let Some(window) = window.filter(|window| selected != Some(*window)) {
+        resolved_model.parameters.retain(|p| p.id != "context");
+        resolved_model.parameters.push(pb::InferenceModelParameterValue {
+            id: "context".into(),
+            value: window.to_string(),
+        });
+    }
+    let summarization = window.map(|window| pb::RunInferenceSummarizationConfig {
+        model: Some(resolved_model.clone()),
+        is_fallback_to_main_model: true,
+        max_prompt_chars: count_value(window.saturating_mul(2)),
+        background: Some(pb::RunInferenceBackgroundSummarizationConfig {
+            unused_tokens_threshold_to_start: Some(count_value(window / 4)),
+            unused_percent_tokens_threshold_to_start: Some(0.25),
+            unused_tokens_threshold_to_persist: Some(count_value(window / 10)),
+            unused_percent_tokens_threshold_to_persist: Some(0.10),
+            require_trigger_threshold_for_mid_loop_persist: true,
+            discard_on_error: true,
+        }),
+    });
     pb::RunInferenceRunReady {
-        resolved_model: request.requested_model.clone(),
+        resolved_model: Some(resolved_model),
+        supports_self_summary: summarization.is_some(),
+        summarization,
         routed_model_display_name: None,
         prompt_model_metadata: Some(pb::RunInferencePromptModelMetadata {
             vendor: if anthropic { "anthropic" } else { "openai" }.into(),
@@ -621,6 +656,7 @@ fn run_ready(
             is_sonnet4: claude && name.contains("sonnet"),
             is_gpt5_family: gpt5,
             is_gpt5: gpt5,
+            agent_token_limit: window.map(count_value),
             persona: "auto".into(),
             self_identity_name: "Cursor".into(),
             enable_line_numbers: true,
@@ -809,7 +845,16 @@ async fn serve_invocation(
                 }
             }
             Err(value) => {
-                error = Some(value.to_string());
+                let message = value.to_string();
+                if crate::run::is_context_overflow(&message) {
+                    // An error on InvocationEnd would mask the typed stream error
+                    // that triggers Cursor's blocking summarization.
+                    token_limit_error(&output, &id, &message, true);
+                    break;
+                } else if message.contains("输出token超出 max_tokens") {
+                    token_limit_error(&output, &id, &message, false);
+                }
+                error = Some(message);
                 break;
             }
         }
@@ -1000,6 +1045,32 @@ fn count_value(value: u64) -> i32 {
     value.min(i32::MAX as u64) as i32
 }
 
+fn token_limit_error(output: &OutputHub, id: &str, message: &str, input: bool) {
+    let error_type = if input {
+        pb::InferenceStreamErrorType::InputTokenLimit
+    } else {
+        pb::InferenceStreamErrorType::OutputTokenLimit
+    };
+    let response = stream_response(pb::inference_stream_response::Response::Error(
+        pb::InferenceStreamError {
+            message: message.into(),
+            is_input_token_limit_error: input,
+            is_output_token_limit_error: !input,
+            error_type: error_type as i32,
+            ..Default::default()
+        },
+    ));
+    emit(
+        output,
+        pb::run_inference_server_message::Message::InvocationResponse(
+            pb::RunInferenceInvocationResponse {
+                invocation_id: id.into(),
+                response: Some(response),
+            },
+        ),
+    );
+}
+
 fn invocation_error(output: &OutputHub, id: String, message: &str) {
     emit(
         output,
@@ -1174,6 +1245,39 @@ mod tests {
         assert_eq!(
             resolved.models[0].resolved_slug.as_deref(),
             Some("gpt-5.6-sol-medium")
+        );
+    }
+
+    #[test]
+    fn run_ready_advertises_the_capped_window_and_summary_model() {
+        let local = LocalModel {
+            display_name: "Local model".into(),
+            model_type: ModelType::OpenAi,
+            context_window_tokens: Some(128_000),
+        };
+        let request = pb::RunInferenceRunRequest {
+            requested_model: Some(pb::InferenceRequestedModel {
+                parameters: vec![pb::InferenceModelParameterValue {
+                    id: "context".into(),
+                    value: "200k".into(),
+                }],
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let ready = run_ready(&request, Some(&local), &[], "local", &[]);
+        assert!(ready.supports_self_summary);
+        assert_eq!(
+            ready.prompt_model_metadata.unwrap().agent_token_limit,
+            Some(128_000)
+        );
+        let summary = ready.summarization.unwrap();
+        assert_eq!(summary.model, ready.resolved_model);
+        let model = summary.model.unwrap();
+        assert_eq!(model.model_id, "local");
+        assert_eq!(
+            project::requested_context_window(Some(&model)).unwrap(),
+            Some(128_000)
         );
     }
 
@@ -1446,6 +1550,31 @@ mod tests {
             matches!(route, InferenceRoute::Local(_)),
             "expected BYOK Local route, got Upstream"
         );
+    }
+
+    #[tokio::test]
+    async fn overlapping_uploads_are_delivered_in_order_once() {
+        let (input, mut receiver) = mpsc::channel(8);
+        let run = Run {
+            input,
+            output: Arc::new(OutputHub::default()),
+            inbox: AsyncMutex::new(OrderedInbox::starting_at(0)),
+            subscriptions: Mutex::default(),
+        };
+        let first = run_request("first");
+        let second = run_request("second");
+        let third = run_request("third");
+        run.append(0, first.clone()).await.unwrap();
+        run.append(2, third.clone()).await.unwrap();
+        run.append(2, third.clone()).await.unwrap();
+        assert_eq!(receiver.try_recv().unwrap(), first);
+        assert!(receiver.try_recv().is_err());
+        run.append(1, second.clone()).await.unwrap();
+        run.append(1, second.clone()).await.unwrap();
+        assert_eq!(receiver.try_recv().unwrap(), second);
+        assert_eq!(receiver.try_recv().unwrap(), third);
+        assert!(receiver.try_recv().is_err());
+        assert!(run.append(100, first).await.is_err());
     }
 
     #[tokio::test]

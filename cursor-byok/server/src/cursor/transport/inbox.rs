@@ -15,6 +15,10 @@ impl<T> OrderedInbox<T> {
         }
     }
 
+    pub fn next_sequence(&self) -> i64 {
+        self.next
+    }
+
     pub fn push(&mut self, seqno: i64, value: T) -> Vec<(i64, T)> {
         if seqno < self.next || self.pending.contains_key(&seqno) {
             return Vec::new();

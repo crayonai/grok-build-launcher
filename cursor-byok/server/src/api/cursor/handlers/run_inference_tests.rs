@@ -443,6 +443,107 @@ async fn client_loop_uses_run_request_selector_window_when_invoke_omits_context(
     let requests = provider.requests();
     assert_eq!(requests.len(), 1);
     assert_eq!(requests[0].model.context_window_tokens, Some(1_000_000));
+
+    // A local estimate can exceed the budget before Cursor starts summarizing.
+    let history = "line\n".repeat(100_000);
+    let request = pb::InferenceStreamRequest {
+        requested_model: Some(pb::InferenceRequestedModel {
+            parameters: vec![pb::InferenceModelParameterValue {
+                id: "context".into(),
+                value: "200k".into(),
+            }],
+            ..Default::default()
+        }),
+        messages: vec![pb::InferenceCoreMessage {
+            role: 1,
+            content: Some(pb::inference_core_message::Content::Text(history.clone())),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    for (seq, purpose, max_output) in [
+        (2, pb::RunInferenceInvocationPurpose::Unspecified, None),
+        (
+            3,
+            pb::RunInferenceInvocationPurpose::ContextSummarization,
+            Some(4096),
+        ),
+    ] {
+        let invocation_id = format!("invoke-{seq}");
+        provider.push(vec![ModelEvent::Done(FinishReason::Stop)]);
+        append(
+            &router,
+            request_id,
+            seq,
+            pb::RunInferenceClientMessage {
+                message: Some(pb::run_inference_client_message::Message::InvokeModel(
+                    pb::RunInferenceInvokeModel {
+                        invocation_id: invocation_id.clone(),
+                        purpose: purpose as i32,
+                        request: Some(request.clone()),
+                        ..Default::default()
+                    },
+                )),
+            },
+        )
+        .await;
+        loop {
+            let message = next_message(&mut stream).await;
+            if let Some(pb::run_inference_server_message::Message::InvocationEnd(end)) =
+                message.message
+            {
+                assert_eq!(end.invocation_id, invocation_id);
+                assert!(end.error.is_none());
+                break;
+            }
+        }
+        let request = provider.requests().pop().unwrap();
+        assert_eq!(request.model.context_window_tokens, Some(200_000));
+        assert_eq!(request.model.max_output_tokens, max_output);
+        assert_eq!(request.history.len(), 1);
+        let ProjectedContent::Parts(parts) = &request.history[0].content else {
+            panic!("expected user text");
+        };
+        assert_eq!(
+            parts,
+            &[crate::model::ContentPart::Text { text: history.clone() }]
+        );
+    }
+
+    provider.push_error(crate::Error::Provider("context_length_exceeded".into()));
+    append(
+        &router,
+        request_id,
+        4,
+        pb::RunInferenceClientMessage {
+            message: Some(pb::run_inference_client_message::Message::InvokeModel(
+                pb::RunInferenceInvokeModel {
+                    invocation_id: "invoke-4".into(),
+                    request: Some(request),
+                    ..Default::default()
+                },
+            )),
+        },
+    )
+    .await;
+    let Some(pb::run_inference_server_message::Message::InvocationResponse(response)) =
+        next_message(&mut stream).await.message
+    else {
+        panic!("expected a stream error");
+    };
+    let Some(pb::inference_stream_response::Response::Error(error)) =
+        response.response.unwrap().response
+    else {
+        panic!("expected a token limit error");
+    };
+    assert!(error.is_input_token_limit_error);
+    assert_eq!(error.error_type, pb::InferenceStreamErrorType::InputTokenLimit as i32);
+    let Some(pb::run_inference_server_message::Message::InvocationEnd(end)) =
+        next_message(&mut stream).await.message
+    else {
+        panic!("expected invocation end");
+    };
+    assert!(end.error.is_none());
 }
 
 async fn append(
@@ -656,12 +757,16 @@ async fn temp_store() -> (tempfile::TempDir, Store) {
 #[derive(Clone, Default)]
 struct FakeProvider {
     requests: Arc<Mutex<Vec<ModelRequest>>>,
-    events: Arc<Mutex<Vec<ModelEvent>>>,
+    events: Arc<Mutex<Vec<crate::Result<ModelEvent>>>>,
 }
 
 impl FakeProvider {
     fn push(&self, events: Vec<ModelEvent>) {
-        *self.events.lock().unwrap() = events;
+        *self.events.lock().unwrap() = events.into_iter().map(Ok).collect();
+    }
+
+    fn push_error(&self, error: crate::Error) {
+        *self.events.lock().unwrap() = vec![Err(error)];
     }
 
     fn requests(&self) -> Vec<ModelRequest> {
@@ -677,7 +782,7 @@ impl Provider for FakeProvider {
     ) -> ProviderStream {
         self.requests.lock().unwrap().push(invocation.request);
         let events = std::mem::take(&mut *self.events.lock().unwrap());
-        Box::pin(stream::iter(events.into_iter().map(Ok)))
+        Box::pin(stream::iter(events))
     }
 }
 
